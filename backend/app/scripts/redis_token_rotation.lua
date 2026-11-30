@@ -78,4 +78,8 @@ redis.call('HSET', session_key, 'current_token_hash', new_hash)
 redis.call('EXPIRE', session_key, ttl_seconds)
 redis.call('EXPIRE', used_tokens_key, ttl_seconds)
 
-return 'ROTATION SUCCESS'
+return {
+    'ROTATION SUCCESS',
+    redis.call('HGET', session_key, 'user_id'),
+    redis.call('HGET', session_key, 'school_id')
+}

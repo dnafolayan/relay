@@ -1,6 +1,7 @@
-import hashlib
 import secrets
 import uuid
+
+from app.core.helpers.hash_refresh_secret import hash_refresh_secret
 
 
 def gen_refresh_token() -> tuple[str, str]:
@@ -11,6 +12,6 @@ def gen_refresh_token() -> tuple[str, str]:
 
     refresh_token: str = f"{session_id}.{secret}"
 
-    secret_hash: str = hashlib.sha256(secret.encode("utf-8")).hexdigest()
+    secret_hash: str = hash_refresh_secret(secret)
 
     return (refresh_token, secret_hash)
