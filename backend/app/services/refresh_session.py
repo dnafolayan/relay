@@ -57,7 +57,7 @@ async def rotate_refresh_session(refresh_token: str) -> tuple[str, str]:
 
     try:
         result = await rotate_refresh_token(
-            keys=[session_key, used_tokes_key],
+            keys=[session_key, used_tokens_key],
             args=[presented_hash, new_hash, ttl_seconds],
         )
     except RedisError as exc:
