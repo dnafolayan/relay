@@ -35,6 +35,9 @@ rotate_refresh_token = r.register_script(script_source)
 
 
 async def rotate_refresh_session(refresh_token: str) -> tuple[str, str]:
+    if not refresh_token:
+        raise InvalidRefreshTokenException()
+
     redis_result_mapping = {
         "TOKEN REUSE": RefreshTokenReuseException,
         "INVALID TOKEN": InvalidRefreshTokenException,
