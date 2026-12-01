@@ -49,7 +49,7 @@ async def rotate_refresh_session(refresh_token: str) -> tuple[str, str]:
     new_refresh_token, new_hash = rotate_refresh_token_val(session_id)
 
     session_key = f"refresh_session:{session_id}"
-    used_tokes_key = f"refresh_used:{session_id}"
+    used_tokens_key = f"refresh_used:{session_id}"
 
     ttl_seconds = int(
         datetime.timedelta(days=settings.refresh_token_expire_days).total_seconds()
@@ -74,5 +74,8 @@ async def rotate_refresh_session(refresh_token: str) -> tuple[str, str]:
         return (new_refresh_token, access_token)
 
     exception_class = redis_result_mapping.get(result)
+
+    if exception_class is None:
+        raise RedisException(f"Unexpected refresh rotation result: {result}")
 
     raise exception_class()
