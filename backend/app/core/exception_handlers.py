@@ -1,11 +1,27 @@
+from app.core.config import settings
 from app.custom_exceptions.auth_service_unavailable_exception import (
     AuthServiceUnavailableException,
 )
 from app.custom_exceptions.invalid_login_exception import InvalidLoginException
+from app.custom_exceptions.invalid_refresh_token_exception import (
+    InvalidRefreshTokenException,
+)
+from app.custom_exceptions.invalid_session_data_exception import (
+    InvalidSessionDataException,
+)
 from app.custom_exceptions.password_processing_exception import (
     PasswordProcessingException,
 )
 from app.custom_exceptions.redis_exception import RedisException
+from app.custom_exceptions.refresh_session_not_found_exception import (
+    RefreshSessionNotFoundException,
+)
+from app.custom_exceptions.refresh_session_revoked_exception import (
+    RefreshSessionRevokedException,
+)
+from app.custom_exceptions.refresh_token_reuse_exception import (
+    RefreshTokenReuseException,
+)
 from app.custom_exceptions.school_admin_already_exists import (
     SchoolAdminAlreadyExistsException,
 )
@@ -19,8 +35,19 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 
+def revoke_refresh_cookie(res: JSONResponse) -> JSONResponse:
+    res.delete_cookie(
+        key="refresh_token",
+        httponly=True,
+        samesite="lax",
+        secure=settings.app_env == "production",
+        path="/api/v1/auth",
+    )
+    return res
+
+
 async def school_already_exists_handler(
-    request: Request, exc: SchoolAlreadyExistsException
+    req: Request, exc: SchoolAlreadyExistsException
 ) -> JSONResponse:
     return JSONResponse(
         status_code=409,
@@ -29,7 +56,7 @@ async def school_already_exists_handler(
 
 
 async def school_phone_number_already_exists_handler(
-    request: Request, exc: SchoolPhoneNumberAlreadyExistsException
+    req: Request, exc: SchoolPhoneNumberAlreadyExistsException
 ) -> JSONResponse:
     return JSONResponse(
         status_code=409,
@@ -38,7 +65,7 @@ async def school_phone_number_already_exists_handler(
 
 
 async def school_admin_already_exists_handler(
-    request: Request, exc: SchoolAdminAlreadyExistsException
+    req: Request, exc: SchoolAdminAlreadyExistsException
 ) -> JSONResponse:
     return JSONResponse(
         status_code=409,
@@ -47,7 +74,7 @@ async def school_admin_already_exists_handler(
 
 
 async def password_processing_exception_handler(
-    request: Request, exc: PasswordProcessingException
+    req: Request, exc: PasswordProcessingException
 ) -> JSONResponse:
     return JSONResponse(
         status_code=500,
@@ -56,7 +83,7 @@ async def password_processing_exception_handler(
 
 
 async def invalid_login_exception_handler(
-    request: Request, exc: InvalidLoginException
+    req: Request, exc: InvalidLoginException
 ) -> JSONResponse:
     return JSONResponse(
         status_code=401,
@@ -65,7 +92,7 @@ async def invalid_login_exception_handler(
 
 
 async def auth_service_unavailable_exception_handler(
-    request: Request, exc: AuthServiceUnavailableException
+    req: Request, exc: AuthServiceUnavailableException
 ) -> JSONResponse:
     return JSONResponse(
         status_code=503,
@@ -73,10 +100,58 @@ async def auth_service_unavailable_exception_handler(
     )
 
 
-async def redis_exception_handler(
-    request: Request, exc: RedisException
-) -> JSONResponse:
+async def redis_exception_handler(req: Request, exc: RedisException) -> JSONResponse:
     return JSONResponse(status_code=503, content={"detail": exc.message})
+
+
+async def invalid_refresh_token_exception_handler(
+    req: Request, exc: InvalidRefreshTokenException
+) -> JSONResponse:
+    response = JSONResponse(
+        status_code=401,
+        content={"detail": exc.message},
+    )
+    return revoke_refresh_cookie(response)
+
+
+async def invalid_session_data_exception_handler(
+    req: Request, exc: InvalidSessionDataException
+) -> JSONResponse:
+    response = JSONResponse(
+        status_code=401,
+        content={"detail": exc.message},
+    )
+    return revoke_refresh_cookie(response)
+
+
+async def refresh_session_not_found_exception_handler(
+    req: Request, exc: RefreshSessionNotFoundException
+) -> JSONResponse:
+    response = JSONResponse(
+        status_code=401,
+        content={"detail": exc.message},
+    )
+    return revoke_refresh_cookie(response)
+
+
+async def refresh_session_revoked_exception_handler(
+    req: Request, exc: RefreshSessionRevokedException
+) -> JSONResponse:
+    response = JSONResponse(
+        status_code=401,
+        content={"detail": exc.message},
+    )
+    return revoke_refresh_cookie(response)
+
+
+async def refresh_token_reuse_exception_handler(
+    req: Request, exc: RefreshTokenReuseException
+) -> JSONResponse:
+    response = JSONResponse(
+        status_code=401,
+        content={"detail": exc.message},
+    )
+    return revoke_refresh_cookie(response)
 
 
 def register_exception_handlers(app: FastAPI):
@@ -98,3 +173,18 @@ def register_exception_handlers(app: FastAPI):
         AuthServiceUnavailableException, auth_service_unavailable_exception_handler
     )
     app.add_exception_handler(RedisException, redis_exception_handler)
+    app.add_exception_handler(
+        InvalidRefreshTokenException, invalid_refresh_token_exception_handler
+    )
+    app.add_exception_handler(
+        InvalidSessionDataException, invalid_session_data_exception_handler
+    )
+    app.add_exception_handler(
+        RefreshSessionNotFoundException, refresh_session_not_found_exception_handler
+    )
+    app.add_exception_handler(
+        RefreshSessionRevokedException, refresh_session_revoked_exception_handler
+    )
+    app.add_exception_handler(
+        RefreshTokenReuseException, refresh_token_reuse_exception_handler
+    )

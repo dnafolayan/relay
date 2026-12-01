@@ -73,9 +73,20 @@ if current_token_hash ~= presented_hash then
     end
 end
 
+local user_id = redis.call('HGET', session_key, 'user_id')
+local school_id = redis.call('HGET', session_key, 'school_id')
+
+if not user_id or not school_id then
+    return 'INVALID_SESSION_DATA'
+end
+
 redis.call('SADD', used_tokens_key, presented_hash)
 redis.call('HSET', session_key, 'current_token_hash', new_hash)
 redis.call('EXPIRE', session_key, ttl_seconds)
 redis.call('EXPIRE', used_tokens_key, ttl_seconds)
 
-return 'ROTATION SUCCESS'
+return {
+    'ROTATION SUCCESS',
+    user_id,
+    school_id
+}
