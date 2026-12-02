@@ -27,7 +27,7 @@ from app.custom_exceptions.refresh_token_reuse_exception import (
 )
 from redis.exceptions import RedisError
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = Path(__file__).resolve().parents[1]
 SCRIPT_PATH = BASE_DIR / "scripts" / "redis_token_rotation.lua"
 
 script_source = SCRIPT_PATH.read_text(encoding="utf-8")

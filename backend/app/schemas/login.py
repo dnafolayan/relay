@@ -17,4 +17,4 @@ class LoginResponse(BaseModel):
 
 class LoginResult(BaseModel):
     access_token: str = Field(..., description="JWT access token")
-    refresh_token: str = Field(..., "Refresh token")
+    refresh_token: str = Field(..., description="Refresh token")
