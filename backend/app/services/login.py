@@ -21,6 +21,7 @@ def _normalize_email(email: str) -> str:
 
 async def login(login_data: LoginRequest, session: AsyncSession) -> LoginResult:
     normalized_email: str = _normalize_email(login_data.email)
+
     try:
         async with session.begin():
             stmt = select(User).where(func.lower(User.email) == normalized_email)
