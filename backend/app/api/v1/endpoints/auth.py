@@ -10,6 +10,10 @@ from app.services.refresh_session import rotate_refresh_session
 from app.services.register_school import register_school
 from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.schemas.authenticated_admin import AuthenticatedAdmin
+
+from app.core.dependencies.auth_dependencies.token_claim_to_db import verify_token_claims_to_db
+from app.schemas.access_token_claims import AccessTokenClaims
 
 router = APIRouter(tags=["Authentication"])
 
@@ -76,3 +80,9 @@ async def refresh_session_endpoint(
     )
 
     return LoginResponse(access_token=access_token, token_type="bearer")
+
+@router.get("/me", status_code=status.HTTP_200_OK)
+async def get_current_user(
+    current_admin: AuthenticatedAdmin = Depends(verify_token_claims_to_db),
+):
+    return current_admin

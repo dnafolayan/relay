@@ -31,6 +31,9 @@ from app.custom_exceptions.school_already_exists_exception import (
 from app.custom_exceptions.school_phone_number_already_exists_exception import (
     SchoolPhoneNumberAlreadyExistsException,
 )
+from app.custom_exceptions.invalid_redis_session_state_exception import (
+    InvalidRedisSessionStateException,
+)
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -154,6 +157,16 @@ async def refresh_token_reuse_exception_handler(
     return revoke_refresh_cookie(response)
 
 
+async def invalid_redis_session_state_exception_handler(
+    req: Request, exc: InvalidRedisSessionStateException
+) -> JSONResponse:
+    response = JSONResponse(
+        status_code=401,
+        content={"detail": exc.message},
+    )
+    return revoke_refresh_cookie(response)
+
+
 def register_exception_handlers(app: FastAPI):
     app.add_exception_handler(
         SchoolAlreadyExistsException, school_already_exists_handler
@@ -187,4 +200,7 @@ def register_exception_handlers(app: FastAPI):
     )
     app.add_exception_handler(
         RefreshTokenReuseException, refresh_token_reuse_exception_handler
+    )
+    app.add_exception_handler(
+        InvalidRedisSessionStateException, invalid_redis_session_state_exception_handler
     )
