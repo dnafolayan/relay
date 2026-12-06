@@ -3,6 +3,9 @@ from app.custom_exceptions.auth_service_unavailable_exception import (
     AuthServiceUnavailableException,
 )
 from app.custom_exceptions.invalid_login_exception import InvalidLoginException
+from app.custom_exceptions.invalid_redis_session_state_exception import (
+    InvalidRedisSessionStateException,
+)
 from app.custom_exceptions.invalid_refresh_token_exception import (
     InvalidRefreshTokenException,
 )
@@ -31,9 +34,6 @@ from app.custom_exceptions.school_already_exists_exception import (
 from app.custom_exceptions.school_phone_number_already_exists_exception import (
     SchoolPhoneNumberAlreadyExistsException,
 )
-from app.custom_exceptions.invalid_redis_session_state_exception import (
-    InvalidRedisSessionStateException,
-)
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -46,6 +46,7 @@ def revoke_refresh_cookie(res: JSONResponse) -> JSONResponse:
         secure=settings.app_env == "production",
         path="/api/v1/auth",
     )
+    res.headers["Cache-Control"] = "no-store"
     return res
 
 
@@ -160,11 +161,10 @@ async def refresh_token_reuse_exception_handler(
 async def invalid_redis_session_state_exception_handler(
     req: Request, exc: InvalidRedisSessionStateException
 ) -> JSONResponse:
-    response = JSONResponse(
-        status_code=401,
+    return JSONResponse(
+        status_code=503,
         content={"detail": exc.message},
     )
-    return revoke_refresh_cookie(response)
 
 
 def register_exception_handlers(app: FastAPI):
