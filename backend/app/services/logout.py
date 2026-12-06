@@ -6,8 +6,5 @@ from app.custom_exceptions.invalid_refresh_token_exception import (
 
 
 async def logout(refresh_token: str) -> None:
-    if not refresh_token:
-        raise InvalidRefreshTokenException()
-
     session_id, secret = extract_refresh_token(refresh_token)
     await invalidate_redis_session(session_id, secret)

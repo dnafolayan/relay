@@ -93,7 +93,9 @@ async def logout_endpoint(req: Request, res: Response):
     refresh_token = req.cookies.get("refresh_token")
 
     if not refresh_token:
-        raise InvalidRefreshTokenException()
+        return LogoutResponse(
+            message="No refresh token found. User is already logged out."
+        )
 
     await logout_service(refresh_token)
 
