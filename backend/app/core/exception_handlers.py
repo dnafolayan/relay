@@ -222,7 +222,9 @@ def register_exception_handlers(app: FastAPI):
     app.add_exception_handler(
         InvalidRedisSessionStateException, invalid_redis_session_state_exception_handler
     )
-    app.add_exception_handler(DatabaseOperationException, database_exception_handler)
+    app.add_exception_handler(
+        DatabaseOperationException, database_operation_exception_handler
+    )
     app.add_exception_handler(
         SchoolNotFoundException, school_not_found_exception_handler
     )

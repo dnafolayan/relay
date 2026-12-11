@@ -4,16 +4,15 @@ from app.custom_exceptions.database_operation_exception import (
 from app.custom_exceptions.school_not_found_exception import SchoolNotFoundException
 from app.models.school import School
 from app.models.user import User
-from app.schemas.access_token_claims import AccessTokenClaims
+from app.schemas.authenticated_admin import AuthenticatedAdmin
 from app.schemas.school_info import SchoolInfoSchema
-from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
 async def retrieve_school_info(
-    session: AsyncSession, claims: AccessTokenClaims
+    session: AsyncSession, claims: AuthenticatedAdmin
 ) -> SchoolInfoSchema:
     try:
         stmt = (
