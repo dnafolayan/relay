@@ -2,6 +2,9 @@ from app.core.config import settings
 from app.custom_exceptions.auth_service_unavailable_exception import (
     AuthServiceUnavailableException,
 )
+from app.custom_exceptions.database_operation_exception import (
+    DatabaseOperationException,
+)
 from app.custom_exceptions.invalid_login_exception import InvalidLoginException
 from app.custom_exceptions.invalid_redis_session_state_exception import (
     InvalidRedisSessionStateException,
@@ -30,6 +33,9 @@ from app.custom_exceptions.school_admin_already_exists import (
 )
 from app.custom_exceptions.school_already_exists_exception import (
     SchoolAlreadyExistsException,
+)
+from app.custom_exceptions.school_not_found_exception import (
+    SchoolNotFoundException,
 )
 from app.custom_exceptions.school_phone_number_already_exists_exception import (
     SchoolPhoneNumberAlreadyExistsException,
@@ -167,6 +173,18 @@ async def invalid_redis_session_state_exception_handler(
     )
 
 
+async def database_operation_exception_handler(
+    req: Request, exc: DatabaseOperationException
+) -> JSONResponse:
+    return JSONResponse(status_code=500, content={"detail": exc.message})
+
+
+async def school_not_found_exception_handler(
+    req: Request, exc: SchoolNotFoundException
+) -> JSONResponse:
+    return JSONResponse(status_code=404, content={"detail": exc.message})
+
+
 def register_exception_handlers(app: FastAPI):
     app.add_exception_handler(
         SchoolAlreadyExistsException, school_already_exists_handler
@@ -203,4 +221,8 @@ def register_exception_handlers(app: FastAPI):
     )
     app.add_exception_handler(
         InvalidRedisSessionStateException, invalid_redis_session_state_exception_handler
+    )
+    app.add_exception_handler(DatabaseOperationException, database_exception_handler)
+    app.add_exception_handler(
+        SchoolNotFoundException, school_not_found_exception_handler
     )
