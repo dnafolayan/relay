@@ -3,7 +3,7 @@ class SchoolPhoneNumberAlreadyExistsException(Exception):
         self.phone_number = phone_number
         self.email = email
         self.message = (
-            f"School registration failed for school with email {email}: "
+            f"School with email {email}: "
             f"phone number {phone_number} is already registered"
         )
         super().__init__(self.message)

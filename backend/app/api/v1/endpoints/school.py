@@ -3,8 +3,9 @@ from app.core.dependencies.auth_dependencies.token_claim_to_db import (
 )
 from app.core.dependencies.session_generator import get_session
 from app.schemas.authenticated_admin import AuthenticatedAdmin
-from app.schemas.school_info import SchoolInfoSchema
+from app.schemas.school_info import SchoolInfoSchema, SchoolInfoUpdateSchema
 from app.services.school_mgmt.retrieve_info import retrieve_school_info
+from app.services.school_mgmt.update_info import update_school_info
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,3 +22,20 @@ async def get_school_info_endpoint(
     session: AsyncSession = Depends(get_session),
 ) -> SchoolInfoSchema:
     return await retrieve_school_info(session=session, claims=current_admin)
+
+
+@router.patch(
+    "/info",
+    response_model=SchoolInfoSchema,
+    status_code=status.HTTP_200_OK,
+)
+async def update_school_info_endpoint(
+    update_data: SchoolInfoUpdateSchema,
+    current_admin: AuthenticatedAdmin = Depends(verify_token_claims_to_db),
+    session: AsyncSession = Depends(get_session),
+) -> SchoolInfoSchema:
+    return await update_school_info(
+        session=session,
+        claims=current_admin,
+        update_data=update_data,
+    )
